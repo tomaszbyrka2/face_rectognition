@@ -1,0 +1,94 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <world name="rotator_world">
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+
+    <light type="directional" name="sun">
+      <pose>0 0 10 0 0 0</pose>
+      <direction>-0.5 0.1 -0.9</direction>
+      <diffuse>1 1 1 1</diffuse>
+      <cast_shadows>true</cast_shadows>
+    </light>
+
+    <model name="ground">
+      <static>true</static>
+      <link name="link">
+        <collision name="c"><geometry><plane><normal>0 0 1</normal><size>20 20</size></plane></geometry></collision>
+        <visual name="v">
+          <geometry><plane><normal>0 0 1</normal><size>20 20</size></plane></geometry>
+          <material><ambient>0.7 0.7 0.7 1</ambient><diffuse>0.7 0.7 0.7 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+   <model name="rotator">
+      <pose>0 0 1 0 0 0</pose>
+      <link name="rotor">
+        <inertial>
+          <mass>2.0</mass>
+          <inertia><ixx>0.5</ixx><iyy>0.5</iyy><izz>0.5</izz></inertia>
+        </inertial>
+        <visual name="arm">
+          <geometry><box><size>2 0.2 0.2</size></box></geometry>
+          <material><ambient>0.8 0.8 0.8 1</ambient><diffuse>0.8 0.8 0.8 1</diffuse></material>
+        </visual>
+        <visual name="nose">
+          <pose>1.0 0 0 0 0 0</pose>
+          <geometry><sphere><radius>0.25</radius></sphere></geometry>
+          <material><ambient>1 0 0 1</ambient><diffuse>1 0 0 1</diffuse></material>
+        </visual>
+        <visual name="tail">
+          <pose>-0.9 0 0 0 0 0</pose>
+          <geometry><box><size>0.2 0.3 0.3</size></box></geometry>
+          <material><ambient>0 0 1 1</ambient><diffuse>0 0 1 1</diffuse></material>
+        </visual>
+      </link>
+
+      <joint name="rotor_joint" type="revolute">
+        <parent>world</parent>
+        <child>rotor</child>
+        <axis>
+          <xyz>0 0 1</xyz>
+          <limit>
+            <lower>-1.57</lower>
+            <upper>1.57</upper>
+          </limit>
+          <dynamics>
+            <damping>1.0</damping>
+          </dynamics>
+        </axis>
+      </joint>
+
+      <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+        <joint_name>rotor_joint</joint_name>
+        <topic>/rotator/cmd_pos</topic>
+        <p_gain>20</p_gain>
+        <i_gain>0</i_gain>
+        <d_gain>6</d_gain>
+      </plugin>
+    </model>
+
+    <model name="zero_marker">
+      <static>true</static>
+      <link name="link">
+        <visual name="zero">
+          <pose>1.6 0 0.01 0 0 0</pose>
+          <geometry><box><size>0.6 0.1 0.02</size></box></geometry>
+          <material><ambient>0 1 0 1</ambient><diffuse>0 1 0 1</diffuse></material>
+        </visual>
+        <visual name="left">
+          <pose>0 1.6 0.01 0 0 0</pose>
+          <geometry><box><size>0.1 0.6 0.02</size></box></geometry>
+          <material><ambient>0.4 0.4 0.4 1</ambient><diffuse>0.4 0.4 0.4 1</diffuse></material>
+        </visual>
+        <visual name="right">
+          <pose>0 -1.6 0.01 0 0 0</pose>
+          <geometry><box><size>0.1 0.6 0.02</size></box></geometry>
+          <material><ambient>0.4 0.4 0.4 1</ambient><diffuse>0.4 0.4 0.4 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>
