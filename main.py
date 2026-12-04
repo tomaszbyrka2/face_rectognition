@@ -28,10 +28,10 @@ while True:
             x, y, w, h = box
             confidence = face[14]
 
-            cv.rectangle(photo, (x, y), (x + w, y + h), (0, 255, 0))
+            cv.rectangle(photo, (x, y), (x + w, y + h), (0, 255, 0), 3)
 
             label = f"{confidence:.2f}"
-            cv.putText(photo, label, (x, y - 10),  0.6, (0, 255, 0))
+            cv.putText(photo, label, (x, y - 10),  cv.FONT_HERSHEY_SCRIPT_SIMPLEX, 1, (0, 255, 0), 2)
 
     else:
         print("brak twarzy w klatce")
